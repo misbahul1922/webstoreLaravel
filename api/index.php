@@ -21,6 +21,9 @@ $seedDb = __DIR__.'/../database/demo.sqlite';
 if ((! file_exists($dbPath) || filesize($dbPath) === 0) && file_exists($seedDb)) {
     @copy($seedDb, $dbPath);
 }
+if (file_exists($dbPath)) {
+    @chmod($dbPath, 0666);
+}
 
 // Auto-set APP_URL from current Vercel deployment host if not explicitly configured
 if (! getenv('APP_URL') && ! empty($_SERVER['HTTP_HOST'])) {

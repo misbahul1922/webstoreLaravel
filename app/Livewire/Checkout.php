@@ -89,7 +89,7 @@ class Checkout extends Component
         $this->validate();
 
         $cartData = $cart->all();
-        if ($cartData->items->isEmpty()) {
+        if ($cartData->items->toCollection()->isEmpty()) {
             session()->flash('error', 'Keranjang belanja Anda kosong.');
             return redirect()->route('product-catalog');
         }

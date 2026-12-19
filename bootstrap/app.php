@@ -14,7 +14,11 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        if (isset($_ENV['VERCEL']) || getenv('VERCEL')) {
+            $exceptions->reportable(function (Throwable $e) {
+                error_log('LARAVEL_EXCEPTION: '.get_class($e).': '.$e->getMessage().' in '.$e->getFile().':'.$e->getLine());
+            });
+        }
     })->create();
 
 if (isset($_ENV['VERCEL']) || getenv('VERCEL')) {
