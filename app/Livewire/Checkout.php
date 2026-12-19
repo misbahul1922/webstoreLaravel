@@ -95,8 +95,9 @@ class Checkout extends Component
         }
 
         $orderId = null;
+        $orderSnapshot = null;
 
-        DB::transaction(function() use ($cartData, $cart, &$orderId) {
+        DB::transaction(function() use ($cartData, $cart, &$orderId, &$orderSnapshot) {
             $shippingPrice = $this->shipping_price;
             $subtotal = $cartData->total;
             $total = $subtotal + $shippingPrice;
@@ -126,15 +127,19 @@ class Checkout extends Component
             }
 
             $orderId = $order->id;
+            $snapshotItems = [];
 
             // 2. Create Order Items & Deduct Product Stock
             foreach ($cartData->items as $item) {
-                $order->items()->create([
+                $itemPayload = [
                     'product_sku' => $item->sku,
                     'product_name' => $item->product?->name ?? 'Unknown Product',
                     'price' => $item->price,
                     'quantity' => $item->quantity,
-                ]);
+                ];
+
+                $order->items()->create($itemPayload);
+                $snapshotItems[] = $itemPayload;
 
                 // Decrement product stock
                 $product = Product::where('sku', $item->sku)->first();
@@ -143,13 +148,24 @@ class Checkout extends Component
                 }
             }
 
+            $orderSnapshot = [
+                'invoice_number' => $order->invoice_number,
+                'total' => (float) $order->total,
+                'payment_method' => $order->payment_method,
+                'created_at' => $order->created_at?->toIso8601String() ?? now()->toIso8601String(),
+                'items' => $snapshotItems,
+            ];
+
             // 3. Clear Cart
             $cart->clear();
             $this->dispatch('cart-Update');
         });
 
-        // Save order ID to session for the confirmed page
-        session(['last_order_id' => $orderId]);
+        // Save order ID and lightweight snapshot to session for the confirmed page
+        session([
+            'last_order_id' => $orderId,
+            'last_order_snapshot' => $orderSnapshot,
+        ]);
 
         return redirect()->route('order-confirmed');
     }
