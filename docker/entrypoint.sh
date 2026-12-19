@@ -8,11 +8,19 @@ mkdir -p /tmp/apache2 /tmp/apache2/lock /tmp/apache2/log
 
 # Configure Apache port (7860 default for Hugging Face Spaces; honors $PORT on other hosts)
 PORT="${PORT:-7860}"
-if [ -w /etc/apache2/ports.conf ]; then
-    sed -ri "s/^Listen [0-9]+/Listen ${PORT}/g" /etc/apache2/ports.conf
-fi
-if [ -w /etc/apache2/sites-available/000-default.conf ]; then
-    sed -ri "s/<VirtualHost \*:[0-9]+>/<VirtualHost *:${PORT}>/g" /etc/apache2/sites-available/000-default.conf
+if [ "${PORT}" != "7860" ]; then
+    if [ -w /etc/apache2/ports.conf ]; then
+        tmp_ports="$(mktemp)"
+        sed -r "s/^Listen [0-9]+/Listen ${PORT}/g" /etc/apache2/ports.conf > "${tmp_ports}"
+        cat "${tmp_ports}" > /etc/apache2/ports.conf
+        rm -f "${tmp_ports}"
+    fi
+    if [ -w /etc/apache2/sites-available/000-default.conf ]; then
+        tmp_vhost="$(mktemp)"
+        sed -r "s/<VirtualHost \*:[0-9]+>/<VirtualHost *:${PORT}>/g" /etc/apache2/sites-available/000-default.conf > "${tmp_vhost}"
+        cat "${tmp_vhost}" > /etc/apache2/sites-available/000-default.conf
+        rm -f "${tmp_vhost}"
+    fi
 fi
 
 # Sensible production defaults when platform doesn't inject env vars
