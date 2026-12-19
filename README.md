@@ -1,3 +1,13 @@
+---
+title: WebStore Laravel
+emoji: 🛍️
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # 🚀 Laravel 12 WebStore Frontstore dengan Preline UI
 
 Repositori ini adalah 'Starter Kit' Laravel 12 yang dilengkapi dengan template e-commerce frontstore menggunakan Preline UI Open Source. Proyek ini bersifat open source dan dapat digunakan sebagai dasar untuk membangun toko online dengan Laravel.

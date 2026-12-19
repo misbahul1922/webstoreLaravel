@@ -33,9 +33,25 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
+# Create non-root user UID 1000 for Hugging Face Spaces compatibility
+RUN useradd -m -u 1000 user \
+    && sed -ri 's/^Listen 80$/Listen 7860/' /etc/apache2/ports.conf \
+    && sed -ri 's/www-data/user/g' /etc/apache2/envvars \
+    && echo "ServerName localhost" >> /etc/apache2/apache2.conf \
+    && mkdir -p /var/run/apache2 /var/lock/apache2 /var/log/apache2 \
+    && chown -R 1000:1000 /var/run/apache2 /var/lock/apache2 /var/log/apache2
+
 COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
 COPY docker/php.ini /usr/local/etc/php/conf.d/99-custom.ini
 COPY docker/mpm_prefork.conf /etc/apache2/mods-available/mpm_prefork.conf
+
+ENV APACHE_RUN_USER=user \
+    APACHE_RUN_GROUP=user \
+    APACHE_PID_FILE=/tmp/apache2/apache2.pid \
+    APACHE_RUN_DIR=/tmp/apache2 \
+    APACHE_LOCK_DIR=/tmp/apache2/lock \
+    APACHE_LOG_DIR=/tmp/apache2/log \
+    PORT=7860
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
@@ -77,7 +93,7 @@ FROM php_base AS final
 COPY --from=assets /app/public/build ./public/build
 
 # Pre-seed SQLite database & Unsplash product media at build time for instant cold starts
-RUN mkdir -p /opt/demo-seed/public \
+RUN mkdir -p /opt/demo-seed/public /tmp/apache2/lock /tmp/apache2/log \
     && touch /var/www/html/database/database.sqlite \
     && APP_ENV=local \
        APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= \
@@ -100,11 +116,14 @@ RUN mkdir -p /opt/demo-seed/public \
     && cp /var/www/html/database/database.sqlite /opt/demo-seed/database.sqlite \
     && cp -a /var/www/html/storage/app/public/. /opt/demo-seed/public/ \
     && rm -f /var/www/html/storage/logs/*.log \
-    && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache /var/www/html/database
+    && chown -R 1000:1000 /var/www/html /opt/demo-seed /tmp/apache2 /etc/apache2/ports.conf /etc/apache2/sites-available/000-default.conf \
+    && chmod -R ug+rwX /var/www/html/storage /var/www/html/bootstrap/cache /var/www/html/database /tmp/apache2
 
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/entrypoint.sh
 
-EXPOSE 80
+USER 1000
+
+EXPOSE 7860
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

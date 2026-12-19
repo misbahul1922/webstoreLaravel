@@ -3,17 +3,48 @@ set -e
 
 cd /var/www/html
 
-# Configure Apache port for Render (defaults to 80 locally, 10000 on Render)
-PORT="${PORT:-80}"
-sed -ri "s/^Listen [0-9]+/Listen ${PORT}/g" /etc/apache2/ports.conf
-sed -ri "s/<VirtualHost \*:[0-9]+>/<VirtualHost *:${PORT}>/g" /etc/apache2/sites-available/000-default.conf
+# Ensure writable Apache temp dirs for non-root execution (Hugging Face Spaces UID 1000)
+mkdir -p /tmp/apache2 /tmp/apache2/lock /tmp/apache2/log
 
-# Automatically use Render's public URL when APP_URL is not explicitly set
-if [ -n "${RENDER_EXTERNAL_URL:-}" ] && { [ -z "${APP_URL:-}" ] || [ "${APP_URL}" = "http://localhost" ]; }; then
-    export APP_URL="${RENDER_EXTERNAL_URL}"
+# Configure Apache port (7860 default for Hugging Face Spaces; honors $PORT on other hosts)
+PORT="${PORT:-7860}"
+if [ -w /etc/apache2/ports.conf ]; then
+    sed -ri "s/^Listen [0-9]+/Listen ${PORT}/g" /etc/apache2/ports.conf
+fi
+if [ -w /etc/apache2/sites-available/000-default.conf ]; then
+    sed -ri "s/<VirtualHost \*:[0-9]+>/<VirtualHost *:${PORT}>/g" /etc/apache2/sites-available/000-default.conf
 fi
 
-# Ensure APP_KEY is a valid 32-byte Laravel key (handles Render generateValue secrets)
+# Sensible production defaults when platform doesn't inject env vars
+export APP_NAME="${APP_NAME:-WebStore Laravel}"
+export APP_ENV="${APP_ENV:-production}"
+export APP_DEBUG="${APP_DEBUG:-false}"
+export LOG_CHANNEL="${LOG_CHANNEL:-stderr}"
+export LOG_LEVEL="${LOG_LEVEL:-warning}"
+export DB_CONNECTION="${DB_CONNECTION:-sqlite}"
+export DB_DATABASE="${DB_DATABASE:-/var/www/html/database/database.sqlite}"
+export SESSION_DRIVER="${SESSION_DRIVER:-database}"
+export CACHE_STORE="${CACHE_STORE:-database}"
+export QUEUE_CONNECTION="${QUEUE_CONNECTION:-sync}"
+export FILESYSTEM_DISK="${FILESYSTEM_DISK:-local}"
+export MAIL_MAILER="${MAIL_MAILER:-log}"
+
+# Automatically detect public HTTPS URL on Hugging Face Spaces or Render
+if [ -z "${APP_URL:-}" ] || [ "${APP_URL}" = "http://localhost" ]; then
+    if [ -n "${SPACE_HOST:-}" ]; then
+        export APP_URL="https://${SPACE_HOST}"
+    elif [ -n "${RENDER_EXTERNAL_URL:-}" ]; then
+        export APP_URL="${RENDER_EXTERNAL_URL}"
+    fi
+fi
+
+# Allow session/CSRF cookies inside Hugging Face Spaces cross-site iframe
+if [ -n "${SPACE_HOST:-}" ]; then
+    export SESSION_SECURE_COOKIE="${SESSION_SECURE_COOKIE:-true}"
+    export SESSION_SAME_SITE="${SESSION_SAME_SITE:-none}"
+fi
+
+# Ensure APP_KEY is a valid 32-byte Laravel key
 if [ -z "${APP_KEY:-}" ]; then
     export APP_KEY="$(php artisan key:generate --show --no-interaction)"
 elif [[ "${APP_KEY}" != base64:* ]] && [ "${#APP_KEY}" -ne 32 ]; then
@@ -31,13 +62,7 @@ mkdir -p \
     database
 
 # Restore pre-seeded demo SQLite DB & product media if using SQLite
-DB_CONNECTION="${DB_CONNECTION:-sqlite}"
-export DB_CONNECTION
-
 if [ "${DB_CONNECTION}" = "sqlite" ]; then
-    DB_DATABASE="${DB_DATABASE:-/var/www/html/database/database.sqlite}"
-    export DB_DATABASE
-
     if [ ! -s "${DB_DATABASE}" ] && [ -f /opt/demo-seed/database.sqlite ]; then
         cp /opt/demo-seed/database.sqlite "${DB_DATABASE}"
     elif [ ! -f "${DB_DATABASE}" ]; then
@@ -67,9 +92,10 @@ if [ "${USER_COUNT}" = "0" ]; then
     php artisan db:seed --force --no-interaction
 fi
 
-# Fix permissions before caching & serving
-chown -R www-data:www-data storage bootstrap/cache database
-chmod -R ug+rwx storage bootstrap/cache database
+# Fix ownership only if running as root
+if [ "$(id -u)" = "0" ]; then
+    chown -R www-data:www-data storage bootstrap/cache database
+fi
 
 # Cache configuration, routes, and views for fast production responses
 php artisan config:cache --no-interaction
