@@ -150,8 +150,17 @@ class Checkout extends Component
 
             $orderSnapshot = [
                 'invoice_number' => $order->invoice_number,
-                'total' => (float) $order->total,
+                'customer_name' => $order->customer_name,
+                'shipping_address' => $order->shipping_address,
+                'shipping_method' => $order->shipping_method,
+                'tracking_number' => $order->tracking_number,
+                'shipping_cost' => (float) $order->shipping_cost,
                 'payment_method' => $order->payment_method,
+                'coupon_code' => $order->coupon_code,
+                'discount_amount' => (float) $order->discount_amount,
+                'subtotal' => (float) $order->subtotal,
+                'total' => (float) $order->total,
+                'status' => $order->status,
                 'created_at' => $order->created_at?->toIso8601String() ?? now()->toIso8601String(),
                 'items' => $snapshotItems,
             ];

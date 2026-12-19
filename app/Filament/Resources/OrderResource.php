@@ -66,6 +66,14 @@ class OrderResource extends Resource
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'pending'    => 'Pending',
+                        'progressed' => 'Diproses',
+                        'delivery'   => 'Dikirim',
+                        'completed'  => 'Selesai',
+                        'cancelled'  => 'Dibatalkan',
+                        default      => ucfirst($state),
+                    })
                     ->color(fn (string $state): string => match ($state) {
                         'pending'   => 'warning',
                         'progressed' => 'info',
@@ -74,6 +82,12 @@ class OrderResource extends Resource
                         'cancelled' => 'danger',
                         default     => 'gray',
                     }),
+
+                TextColumn::make('tracking_number')
+                    ->label('No. Resi')
+                    ->placeholder('-')
+                    ->searchable()
+                    ->copyable(),
 
                 TextColumn::make('created_at')
                     ->label('Tanggal')
@@ -107,20 +121,31 @@ class OrderResource extends Resource
                     ->label('Update Status')
                     ->icon('heroicon-o-arrow-path')
                     ->color('warning')
+                    ->fillForm(fn (Order $record): array => [
+                        'status' => $record->status,
+                        'tracking_number' => $record->tracking_number,
+                    ])
                     ->form([
                         Select::make('status')
                             ->label('Status Pesanan')
                             ->options([
-                                'pending'    => 'Pending',
-                                'progressed' => 'Diproses',
-                                'delivery'   => 'Dikirim',
-                                'completed'  => 'Selesai',
+                                'pending'    => 'Pending (Menunggu Pembayaran)',
+                                'progressed' => 'Diproses (Sedang Dikemas)',
+                                'delivery'   => 'Dikirim (Dalam Pengiriman)',
+                                'completed'  => 'Selesai (Diterima)',
                                 'cancelled'  => 'Dibatalkan',
                             ])
                             ->required(),
+                        Forms\Components\TextInput::make('tracking_number')
+                            ->label('Nomor Resi Pengiriman')
+                            ->placeholder('Contoh: JP8829104421')
+                            ->maxLength(100),
                     ])
                     ->action(function (Order $record, array $data): void {
-                        $record->update(['status' => $data['status']]);
+                        $record->update([
+                            'status' => $data['status'],
+                            'tracking_number' => $data['tracking_number'] ?: null,
+                        ]);
                     }),
             ])
             ->bulkActions([
@@ -185,6 +210,11 @@ class OrderResource extends Resource
                             TextEntry::make('shipping_method')
                                 ->label('Metode Pengiriman')
                                 ->badge()->color('primary'),
+
+                            TextEntry::make('tracking_number')
+                                ->label('Nomor Resi')
+                                ->placeholder('Belum ada resi')
+                                ->copyable(),
 
                             TextEntry::make('subtotal')
                                 ->label('Sub Total')
