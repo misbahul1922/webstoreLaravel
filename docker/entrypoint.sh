@@ -24,7 +24,7 @@ if [ "${PORT}" != "7860" ]; then
 fi
 
 # Sensible production defaults when platform doesn't inject env vars
-export APP_NAME="${APP_NAME:-WebStore Laravel}"
+export APP_NAME="${APP_NAME:-Misbah Webstore}"
 export APP_ENV="${APP_ENV:-production}"
 export APP_DEBUG="${APP_DEBUG:-false}"
 export LOG_CHANNEL="${LOG_CHANNEL:-stderr}"

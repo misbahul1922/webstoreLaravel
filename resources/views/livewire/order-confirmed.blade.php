@@ -89,7 +89,7 @@
                                     <li class="inline-flex items-center px-4 py-3 -mt-px text-sm text-gray-800 border border-gray-200 gap-x-2 first:rounded-t-lg first:mt-0 last:rounded-b-lg dark:border-neutral-700 dark:text-neutral-200">
                                         <div class="flex items-center justify-between w-full">
                                             <span>Account Name</span>
-                                            <span class="font-semibold">Rezza Kurniawan</span>
+                                            <span class="font-semibold">Misbah Webstore</span>
                                         </div>
                                     </li>
                                     <li class="inline-flex items-center px-4 py-3 -mt-px text-sm text-gray-800 border border-gray-200 gap-x-2 first:rounded-t-lg first:mt-0 last:rounded-b-lg dark:border-neutral-700 dark:text-neutral-200">

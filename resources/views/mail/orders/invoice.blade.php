@@ -37,7 +37,7 @@
 ## Instruksi Transfer Bank
 
 - **Bank:** {{ str_contains(strtolower($order->payment_method), 'bca') ? 'Bank Central Asia (BCA)' : 'Bank Negara Indonesia (BNI)' }}
-- **Atas Nama:** Rezza Kurniawan
+- **Atas Nama:** Misbah Webstore
 - **No. Rekening:** {{ str_contains(strtolower($order->payment_method), 'bca') ? '7145-0982-11' : '0238-9911-22' }}
 - **Nominal Transfer:** **{{ \Illuminate\Support\Number::currency((float) $order->total, 'IDR') }}**
 @endif

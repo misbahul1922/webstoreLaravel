@@ -6,11 +6,8 @@
             <div class="col-span-full lg:col-span-1">
                 <a class="flex-none text-xl font-semibold text-white focus:outline-hidden focus:opacity-80" href="{{ route('home') }}" wire:navigate
                     aria-label="Brand">{{ config('app.name') }}</a>
-                <div class="my-5 text-gray-500 ">
-                    Lorem ipsum dolor sit amet consectetur adipisicing elit. Asperiores mollitia distinctio,
-                    doloribus,
-                    molestias numquam voluptatibus explicabo vel deserunt voluptates, quod minus itaque dolore in
-                    obcaecati? Quis laborum autem tempora porro?
+                <div class="my-4 text-sm text-gray-400 leading-relaxed">
+                    Misbah Webstore menyediakan koleksi tas, dompet, ikat pinggang, dan aksesoris berkualitas dengan harga terjangkau dan pengiriman ke seluruh Indonesia.
                 </div>
             </div>
             <!-- End Col -->
@@ -59,13 +56,13 @@
             <div class="col-span-1">
                 <h4 class="font-semibold text-gray-100">Help</h4>
 
-                <div class="grid mt-3 space-y-3">
+                <div class="grid mt-3 space-y-3 text-sm">
                     <p><a class="inline-flex text-gray-400 gap-x-2 hover:text-gray-200 focus:outline-hidden focus:text-gray-200 dark:text-neutral-400 dark:hover:text-neutral-200 dark:focus:text-neutral-200"
-                            href="{{ route('page') }}">Term & Conditions</a></p>
+                            href="{{ route('order-tracking') }}" wire:navigate>Track Order</a></p>
+                    <p><a class="inline-flex text-gray-400 gap-x-2 hover:text-gray-200 focus:outline-hidden focus:text-gray-200 dark:text-neutral-400 dark:hover:text-neutral-200 dark:focus:text-neutral-200"
+                            href="{{ route('page') }}">Term &amp; Conditions</a></p>
                     <p><a class="inline-flex text-gray-400 gap-x-2 hover:text-gray-200 focus:outline-hidden focus:text-gray-200 dark:text-neutral-400 dark:hover:text-neutral-200 dark:focus:text-neutral-200"
                             href="{{ route('page') }}">Privacy</a></p>
-                    <p><a class="inline-flex text-gray-400 gap-x-2 hover:text-gray-200 focus:outline-hidden focus:text-gray-200 dark:text-neutral-400 dark:hover:text-neutral-200 dark:focus:text-neutral-200"
-                            href="{{ route('page') }}">Customers</a></p>
                 </div>
             </div>
             <!-- End Col -->
@@ -74,7 +71,7 @@
 
         <div class="flex justify-center mt-5 sm:mt-12 gap-y-2 sm:gap-y-0">
             <p class="text-sm text-gray-400 dark:text-neutral-400">
-                © 2025 {{ config('app.name') }}
+                © {{ date('Y') }} {{ config('app.name') }}
             </p>
 
         </div>

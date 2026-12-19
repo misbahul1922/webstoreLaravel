@@ -26,7 +26,7 @@
         }
     ],
     "env": {
-        "APP_NAME": "WebStore Laravel",
+        "APP_NAME": "Misbah Webstore",
         "APP_ENV": "production",
         "APP_DEBUG": "false",
         "LOG_CHANNEL": "stderr",

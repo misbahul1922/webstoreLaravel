@@ -12,11 +12,14 @@
         <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}">
         <link rel="manifest" href="/site.webmanifest">
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        <style>[x-cloak] { display: none !important; }</style>
         @stack('head')
     </head>
-    <body>
+    <body class="min-h-screen flex flex-col bg-gray-50 text-gray-900 dark:bg-neutral-950 dark:text-neutral-100 antialiased">
         <x-navigation />
-        {{ $slot }}
+        <main class="flex-1">
+            {{ $slot }}
+        </main>
         <x-footer />
         <x-toast />
     </body>

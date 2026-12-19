@@ -12,9 +12,9 @@
             <x-single-product-card :product="$product"/>
         @endforeach
     </div>
-    <div class="flex justify-center w-full mt-5">
-        <a href="{{ $url }}" class="flex items-center text-gray-700">
-            <span class="border-b">
+    <div class="flex justify-center w-full mt-6">
+        <a href="{{ $url }}" wire:navigate class="inline-flex items-center gap-1 text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-neutral-300 dark:hover:text-blue-400 transition">
+            <span class="border-b border-current">
                 Show More Product
             </span>
             <svg class="size-5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
