@@ -18,12 +18,15 @@
                     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
                     const isDark = stored ? stored === 'dark' : prefersDark;
                     document.documentElement.classList.toggle('dark', isDark);
+                    document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+                    window.dispatchEvent(new CustomEvent('theme-changed', { detail: { dark: isDark } }));
                 };
                 applyTheme();
                 document.addEventListener('livewire:navigated', applyTheme);
                 window.toggleMisbahTheme = function () {
                     const nextDark = !document.documentElement.classList.contains('dark');
                     document.documentElement.classList.toggle('dark', nextDark);
+                    document.documentElement.style.colorScheme = nextDark ? 'dark' : 'light';
                     localStorage.setItem('theme', nextDark ? 'dark' : 'light');
                     window.dispatchEvent(new CustomEvent('theme-changed', { detail: { dark: nextDark } }));
                     return nextDark;
