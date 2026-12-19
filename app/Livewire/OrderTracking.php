@@ -71,13 +71,6 @@ class OrderTracking extends Component
         $this->order = null;
     }
 
-    public function selectDemo(string $invoice): void
-    {
-        $this->refToken = '';
-        $this->invoiceNumber = $invoice;
-        $this->searchOrder();
-    }
-
     protected function decodeSignedRef(string $token): ?array
     {
         $token = trim($token);

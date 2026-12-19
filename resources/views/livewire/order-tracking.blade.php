@@ -18,7 +18,7 @@
                 <input
                     type="text"
                     wire:model="invoiceNumber"
-                    placeholder="Contoh: INV-DEMO-DELIVERY"
+                    placeholder="Contoh: INV-20261220-XXXXXX"
                     class="flex-1 py-2.5 px-4 text-sm bg-white border border-gray-300 rounded-lg text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:bg-neutral-800 dark:border-neutral-700 dark:text-white uppercase font-mono"
                 >
                 <button
@@ -26,24 +26,10 @@
                     class="py-2.5 px-6 inline-flex justify-center items-center gap-x-2 text-sm font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 cursor-pointer transition whitespace-nowrap"
                 >
                     <span>Lacak Pesanan</span>
-                    <div wire:loading wire:target="searchOrder,selectDemo" class="animate-spin inline-block size-4 border-2 border-current border-t-transparent text-white rounded-full" role="status"></div>
+                    <div wire:loading wire:target="searchOrder" class="animate-spin inline-block size-4 border-2 border-current border-t-transparent text-white rounded-full" role="status"></div>
                 </button>
             </div>
         </form>
-
-        <!-- Quick Demo Invoice Chips -->
-        <div class="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs text-gray-500 dark:text-neutral-400">
-            <span>Coba nomor invoice demo:</span>
-            <button type="button" wire:click="selectDemo('INV-DEMO-PROGRESSED')" class="px-2.5 py-1 rounded-md bg-sky-50 text-sky-700 hover:bg-sky-100 dark:bg-sky-900/30 dark:text-sky-300 font-mono font-medium cursor-pointer transition">
-                INV-DEMO-PROGRESSED (Diproses)
-            </button>
-            <button type="button" wire:click="selectDemo('INV-DEMO-DELIVERY')" class="px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-900/30 dark:text-indigo-300 font-mono font-medium cursor-pointer transition">
-                INV-DEMO-DELIVERY (Dikirim)
-            </button>
-            <button type="button" wire:click="selectDemo('INV-DEMO-COMPLETED')" class="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-300 font-mono font-medium cursor-pointer transition">
-                INV-DEMO-COMPLETED (Selesai)
-            </button>
-        </div>
     </div>
 
     <!-- Result Section -->
@@ -211,7 +197,7 @@
         <div class="mt-6 bg-white dark:bg-neutral-900 rounded-2xl shadow-xs border border-gray-200 dark:border-neutral-800 p-8 text-center">
             <h3 class="text-lg font-bold text-gray-900 dark:text-white">Pesanan Tidak Ditemukan</h3>
             <p class="mt-1 text-sm text-gray-600 dark:text-neutral-400">
-                Nomor invoice <span class="font-mono font-semibold text-gray-800 dark:text-neutral-200">{{ $invoiceNumber }}</span> tidak ditemukan. Periksa kembali nomor invoice Anda atau coba salah satu invoice demo di atas.
+                Nomor invoice <span class="font-mono font-semibold text-gray-800 dark:text-neutral-200">{{ $invoiceNumber }}</span> tidak ditemukan. Periksa kembali nomor invoice yang dikirim ke email Anda.
             </p>
         </div>
     @endif
