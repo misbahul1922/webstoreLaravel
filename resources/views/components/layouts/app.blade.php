@@ -11,6 +11,25 @@
         <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
         <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}">
         <link rel="manifest" href="/site.webmanifest">
+        <script>
+            (function () {
+                const applyTheme = () => {
+                    const stored = localStorage.getItem('theme');
+                    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                    const isDark = stored ? stored === 'dark' : prefersDark;
+                    document.documentElement.classList.toggle('dark', isDark);
+                };
+                applyTheme();
+                document.addEventListener('livewire:navigated', applyTheme);
+                window.toggleMisbahTheme = function () {
+                    const nextDark = !document.documentElement.classList.contains('dark');
+                    document.documentElement.classList.toggle('dark', nextDark);
+                    localStorage.setItem('theme', nextDark ? 'dark' : 'light');
+                    window.dispatchEvent(new CustomEvent('theme-changed', { detail: { dark: nextDark } }));
+                    return nextDark;
+                };
+            })();
+        </script>
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         <style>[x-cloak] { display: none !important; }</style>
         @stack('head')

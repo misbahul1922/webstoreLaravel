@@ -4,7 +4,7 @@
         <!-- Card -->
         <a class="flex flex-col items-center justify-center p-5 text-center rounded-lg group gap-y-2 size-full hover:bg-gray-100 focus:outline-hidden focus:bg-gray-100 dark:hover:bg-neutral-800 dark:focus:bg-neutral-800"
             href="#">
-            <svg class="shrink-0 size-8 text-gray-800 mt-0.5 me-6 dark:text-neutral-200"
+            <svg class="shrink-0 size-8 text-gray-800 mt-0.5 dark:text-neutral-200"
                 xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                 class="lucide lucide-shield-check">
@@ -22,7 +22,7 @@
         <!-- Card -->
         <a class="flex flex-col items-center justify-center p-5 text-center rounded-lg group gap-y-2 size-full hover:bg-gray-100 focus:outline-hidden focus:bg-gray-100 dark:hover:bg-neutral-800 dark:focus:bg-neutral-800"
             href="#">
-            <svg class="shrink-0 size-8 text-gray-800 mt-0.5 me-6 dark:text-neutral-200"
+            <svg class="shrink-0 size-8 text-gray-800 mt-0.5 dark:text-neutral-200"
                 xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                 class="lucide lucide-truck">
@@ -34,8 +34,7 @@
             </svg>
 
             <h3 class="block font-semibold text-gray-800 dark:text-white">Shipping Guarantee</h3>
-            <p class="text-gray-600 dark:text-neutral-400">Enjoy complimentary delivery rjx3z all orders, with
-                no minimum purchase required.</p>
+            <p class="text-gray-600 dark:text-neutral-400">Enjoy reliable delivery on all orders across Indonesia with transparent tracking.</p>
         </a>
         <!-- End Card -->
 
@@ -43,7 +42,7 @@
         <!-- Card -->
         <a class="flex flex-col items-center justify-center p-5 text-center rounded-lg group gap-y-2 size-full hover:bg-gray-100 focus:outline-hidden focus:bg-gray-100 dark:hover:bg-neutral-800 dark:focus:bg-neutral-800"
             href="#">
-            <svg class="shrink-0 size-8 text-gray-800 mt-0.5 me-6 dark:text-neutral-200"
+            <svg class="shrink-0 size-8 text-gray-800 mt-0.5 dark:text-neutral-200"
                 xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                 class="lucide lucide-rotate-ccw">

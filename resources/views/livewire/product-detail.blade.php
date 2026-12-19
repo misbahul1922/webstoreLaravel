@@ -29,7 +29,7 @@
                 </div>
                 <div>
                     <h3 class="font-semibold dark:text-white">Description</h3>
-                    <div class="my-2 prose text-gray-800 dark:text-neutral-200">
+                    <div class="my-2 prose dark:prose-invert max-w-none text-gray-800 dark:text-neutral-200">
                         {!! Str::markdown($product->description) !!}
                     </div>
                 </div>

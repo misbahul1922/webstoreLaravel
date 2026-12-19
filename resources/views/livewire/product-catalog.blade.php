@@ -1,12 +1,12 @@
 <div>
      <div class="container mx-auto max-w-[85rem] w-full px-4 sm:px-6 lg:px-8 py-10">
         <div class="grid grid-cols-1 gap-10 md:grid-cols-10">
-            <div class="grid grid-cols-1 gap-10 pr-6 border-r border-gray-200 md:col-span-3">
+            <div class="grid grid-cols-1 gap-10 md:pr-6 md:border-r border-gray-200 dark:border-neutral-800 md:col-span-3">
                 <div>
                     <div class="space-y-3">
                         <input type="text" placeholder="Search"
                         wire:model.live.debounce.300ms="search"
-                            class="@error('search') border-red-600 @enderror py-2.5 sm:py-3 px-4 block w-full border-gray-200 rounded-lg sm:text-sm focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none dark:bg-neutral-900 dark:border-neutral-700 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600">
+                            class="@error('search') border-red-600 @enderror py-2.5 sm:py-3 px-4 block w-full bg-white border-gray-200 rounded-lg sm:text-sm focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none dark:bg-neutral-900 dark:border-neutral-700 dark:text-white dark:placeholder-neutral-500 dark:focus:ring-neutral-600">
                         @error('search')
                             <div class="text-sm text-red-600">
                                 {{ $message }}
@@ -36,7 +36,7 @@
                                         {{ $item->name }}
                                     </label>
                                 </div>
-                                <span class="text-xs text-gray-800 font-light">({{ $item->product_count }})</span>
+                                <span class="text-xs text-gray-600 dark:text-neutral-400 font-light">({{ $item->product_count }})</span>
                             </div>
                         @endforeach
                     </div>
@@ -59,8 +59,8 @@
                 </div>
             </div>
             <div class="col-span-1 md:col-span-7">
-                <div class="flex items-center justify-between gap-5">
-                    <div class="font-light text-gray-800">Results: {{ ($products) ? $products->total() : 0 }} items</div>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="text-sm font-light text-gray-800 dark:text-neutral-300">Results: {{ ($products) ? $products->total() : 0 }} items</div>
                     <div class="flex items-center gap-2">
                         <span class="text-sm font-light text-gray-800 dark:text-neutral-200">
                             Sort By :
@@ -72,7 +72,7 @@
                         </span>
                         <select
                             wire:model.live="sort_by"
-                            class="px-3 py-2 text-sm border-gray-200 rounded-lg pe-9 focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none dark:bg-neutral-900 dark:border-neutral-700 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600">
+                            class="px-3 py-2 text-sm bg-white border-gray-200 rounded-lg pe-9 focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none dark:bg-neutral-900 dark:border-neutral-700 dark:text-white dark:placeholder-neutral-500 dark:focus:ring-neutral-600">
                             <option selected="">Sort by option</option>
                             <option value="newest">Product Newest</option>
                             <option value="oldest">Product Oldest</option>
