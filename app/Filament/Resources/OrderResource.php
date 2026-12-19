@@ -17,6 +17,10 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Infolists\Components\RepeatableEntry;
 use App\Filament\Resources\OrderResource\Pages;
+use App\Mail\OrderInvoiceMail;
+use Filament\Notifications\Notification;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Filament\Infolists\Components\Grid;
 
 class OrderResource extends Resource
@@ -146,6 +150,24 @@ class OrderResource extends Resource
                             'status' => $data['status'],
                             'tracking_number' => $data['tracking_number'] ?: null,
                         ]);
+
+                        $mailSent = false;
+                        if (! empty($record->customer_email)) {
+                            try {
+                                Mail::to($record->customer_email)->send(new OrderInvoiceMail($record->fresh('items'), true));
+                                $mailSent = config('mail.default') !== 'log';
+                            } catch (\Throwable $e) {
+                                Log::warning('Failed to send order status update email: '.$e->getMessage());
+                            }
+                        }
+
+                        Notification::make()
+                            ->title('Status pesanan diperbarui')
+                            ->body($mailSent
+                                ? "Notifikasi status & nomor resi telah dikirim ke {$record->customer_email}."
+                                : 'Status berhasil diperbarui (atur SMTP di environment variable agar email terkirim ke inbox).')
+                            ->success()
+                            ->send();
                     }),
             ])
             ->bulkActions([

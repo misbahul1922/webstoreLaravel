@@ -7,6 +7,9 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 use Illuminate\Support\Number;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\OrderInvoiceMail;
 use App\Models\Order;
 use App\Models\Product;
 
@@ -96,8 +99,9 @@ class Checkout extends Component
 
         $orderId = null;
         $orderSnapshot = null;
+        $createdOrder = null;
 
-        DB::transaction(function() use ($cartData, $cart, &$orderId, &$orderSnapshot) {
+        DB::transaction(function() use ($cartData, $cart, &$orderId, &$orderSnapshot, &$createdOrder) {
             $shippingPrice = $this->shipping_price;
             $subtotal = $cartData->total;
             $total = $subtotal + $shippingPrice;
@@ -168,12 +172,33 @@ class Checkout extends Component
             // 3. Clear Cart
             $cart->clear();
             $this->dispatch('cart-Update');
+            $createdOrder = $order->load('items');
         });
+
+        $mailSent = false;
+        $trackingUrl = null;
+        if ($createdOrder) {
+            $trackingUrl = OrderInvoiceMail::buildTrackingUrl($createdOrder);
+            try {
+                if (! empty($createdOrder->customer_email)) {
+                    Mail::to($createdOrder->customer_email)->send(new OrderInvoiceMail($createdOrder, false, $trackingUrl));
+                    $mailSent = config('mail.default') !== 'log';
+                }
+            } catch (\Throwable $e) {
+                Log::warning('Failed to send order invoice email: '.$e->getMessage(), [
+                    'invoice_number' => $createdOrder->invoice_number,
+                    'email' => $createdOrder->customer_email,
+                ]);
+            }
+        }
 
         // Save order ID and lightweight snapshot to session for the confirmed page
         session([
             'last_order_id' => $orderId,
             'last_order_snapshot' => $orderSnapshot,
+            'last_order_email' => $this->email,
+            'last_order_mail_sent' => $mailSent,
+            'last_order_tracking_url' => $trackingUrl,
         ]);
 
         return redirect()->route('order-confirmed');

@@ -44,8 +44,17 @@
                                 Thank You For Your Order!
                             </h3>
                             <p class="text-sm text-gray-500 dark:text-neutral-500 mt-1">
-                                Invoice: <span class="font-semibold text-gray-700 dark:text-gray-300">{{ $order->invoice_number }}</span>
+                                Invoice: <span class="font-semibold text-gray-700 dark:text-gray-300 select-all">{{ $order->invoice_number }}</span>
                             </p>
+                            @if ($customerEmail)
+                                <p class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium {{ $mailSent ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' : 'bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300' }}">
+                                    @if ($mailSent)
+                                        Invoice &amp; link lacak pesanan telah dikirim ke {{ $customerEmail }}
+                                    @else
+                                        Simpan nomor invoice di atas untuk melacak pesanan Anda ({{ $customerEmail }})
+                                    @endif
+                                </p>
+                            @endif
                         </div>
 
                         <!-- Grid -->
@@ -121,7 +130,7 @@
 
                         <!-- Buttons -->
                         <div class="space-y-2 mt-6">
-                            <a href="{{ route('order-tracking', ['invoice' => $order->invoice_number]) }}"
+                            <a href="{{ $trackingUrl ?: route('order-tracking', ['invoice' => $order->invoice_number]) }}"
                                 class="block w-full px-3 py-2.5 font-semibold text-center text-white bg-indigo-600 border border-transparent rounded-lg text-sm hover:bg-indigo-700 transition">
                                 Lacak Status Pesanan
                             </a>
