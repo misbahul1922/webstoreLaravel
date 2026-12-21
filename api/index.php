@@ -23,13 +23,29 @@ $setEnv = static function (string $key, string $value): void {
     $_SERVER[$key] = $value;
 };
 
-// Automatically use persistent PostgreSQL (Neon / Vercel Postgres) when DATABASE_URL or POSTGRES_URL is configured
-$pgUrl = getenv('DATABASE_URL') ?: getenv('POSTGRES_URL') ?: getenv('DB_URL');
+// Automatically use persistent PostgreSQL (Neon / Vercel Postgres) when connected.
+// Prefer UNPOOLED / NON_POOLING direct URL and parse into discrete DB_* vars so
+// query params like `channel_binding=require` never break Laravel's URL parser or PDO.
+$pgUrl = getenv('DATABASE_URL_UNPOOLED')
+    ?: getenv('POSTGRES_URL_NON_POOLING')
+    ?: getenv('DATABASE_URL')
+    ?: getenv('POSTGRES_URL')
+    ?: getenv('DB_URL');
+
 if ($pgUrl && (str_starts_with($pgUrl, 'postgres://') || str_starts_with($pgUrl, 'postgresql://'))) {
-    $setEnv('DB_CONNECTION', 'pgsql');
-    $setEnv('DB_URL', $pgUrl);
-    $setEnv('PUBLIC_DISK_DRIVER', 'database');
-    $setEnv('LIVEWIRE_TEMP_DISK', 'database');
+    $parts = parse_url($pgUrl);
+    if (is_array($parts) && ! empty($parts['host'])) {
+        $setEnv('DB_CONNECTION', 'pgsql');
+        $setEnv('DB_URL', '');
+        $setEnv('DB_HOST', (string) $parts['host']);
+        $setEnv('DB_PORT', (string) ($parts['port'] ?? 5432));
+        $setEnv('DB_DATABASE', ltrim((string) ($parts['path'] ?? 'neondb'), '/'));
+        $setEnv('DB_USERNAME', rawurldecode((string) ($parts['user'] ?? '')));
+        $setEnv('DB_PASSWORD', rawurldecode((string) ($parts['pass'] ?? '')));
+        $setEnv('DB_SSLMODE', 'require');
+        $setEnv('PUBLIC_DISK_DRIVER', 'database');
+        $setEnv('LIVEWIRE_TEMP_DISK', 'database');
+    }
 } else {
     // Fallback to pre-seeded SQLite demo database in /tmp when no external Postgres is attached
     $dbPath = getenv('DB_DATABASE') ?: '/tmp/database.sqlite';
