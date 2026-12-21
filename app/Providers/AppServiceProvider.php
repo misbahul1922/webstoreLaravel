@@ -60,7 +60,15 @@ class AppServiceProvider extends ServiceProvider
             }
 
             if (Schema::hasTable('users') && User::count() === 0) {
-                Artisan::call('db:seed', ['--force' => true, '--no-interaction' => true]);
+                Artisan::call('db:seed', ['--class' => 'UserSeeder', '--force' => true, '--no-interaction' => true]);
+            }
+
+            if (Schema::hasTable('coupons') && \App\Models\Coupon::count() === 0) {
+                Artisan::call('db:seed', ['--class' => 'CouponSeeder', '--force' => true, '--no-interaction' => true]);
+            }
+
+            if (Schema::hasTable('products') && \App\Models\Product::count() === 0) {
+                Artisan::call('db:seed', ['--class' => 'ProductSeeder', '--force' => true, '--no-interaction' => true]);
             }
 
             @file_put_contents('/tmp/.pg_ready', (string) time());
