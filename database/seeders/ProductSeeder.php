@@ -181,7 +181,7 @@ class ProductSeeder extends Seeder
         foreach ($products as $data) {
             // Skip if already exists
             if (Product::where('sku', $data['sku'])->exists()) {
-                $this->command->info("Skipping {$data['sku']} - already exists.");
+                $this->command?->info("Skipping {$data['sku']} - already exists.");
                 continue;
             }
 
@@ -199,32 +199,53 @@ class ProductSeeder extends Seeder
             // Attach collection tag
             $product->attachTag($data['collection'], 'collection');
 
-            // Add cover image from URL
+            // Helper to find bundled local demo image before hitting Unsplash
+            $findLocalImage = static function (string $filename): ?string {
+                $matches = glob(public_path('demo-media/*/'.$filename)) ?: [];
+
+                return $matches[0] ?? null;
+            };
+
+            // Add cover image (prefer bundled local file for instant, reliable seeding)
+            $coverFileName = $data['sku'] . '-cover.jpg';
             try {
-                $product->addMediaFromUrl($data['cover_url'])
-                    ->usingFileName($data['sku'] . '-cover.jpg')
-                    ->toMediaCollection('cover');
-                $this->command->info("✓ Added cover image for {$data['name']}");
+                if ($localCover = $findLocalImage($coverFileName)) {
+                    $product->copyMedia($localCover)
+                        ->usingFileName($coverFileName)
+                        ->toMediaCollection('cover');
+                } else {
+                    $product->addMediaFromUrl($data['cover_url'])
+                        ->usingFileName($coverFileName)
+                        ->toMediaCollection('cover');
+                }
+                $this->command?->info("✓ Added cover image for {$data['name']}");
             } catch (\Exception $e) {
-                $this->command->warn("⚠ Could not download cover image for {$data['name']}: " . $e->getMessage());
+                $this->command?->warn("⚠ Could not attach cover image for {$data['name']}: " . $e->getMessage());
             }
 
-            // Add gallery images from URL
+            // Add gallery images
             foreach ($data['gallery'] as $index => $galleryUrl) {
+                $galleryFileName = $data['sku'] . '-gallery-' . ($index + 1) . '.jpg';
                 try {
-                    $product->addMediaFromUrl($galleryUrl)
-                        ->usingFileName($data['sku'] . '-gallery-' . ($index + 1) . '.jpg')
-                        ->toMediaCollection('gallery');
-                    $this->command->info("  ✓ Added gallery image " . ($index + 1) . " for {$data['name']}");
+                    if ($localGallery = $findLocalImage($galleryFileName)) {
+                        $product->copyMedia($localGallery)
+                            ->usingFileName($galleryFileName)
+                            ->toMediaCollection('gallery');
+                    } else {
+                        $product->addMediaFromUrl($galleryUrl)
+                            ->usingFileName($galleryFileName)
+                            ->toMediaCollection('gallery');
+                    }
+                    $this->command?->info("  ✓ Added gallery image " . ($index + 1) . " for {$data['name']}");
                 } catch (\Exception $e) {
-                    $this->command->warn("  ⚠ Could not download gallery image for {$data['name']}: " . $e->getMessage());
+                    $this->command?->warn("  ⚠ Could not attach gallery image for {$data['name']}: " . $e->getMessage());
                 }
             }
 
-            $this->command->info("✅ Seeded: {$data['name']} ({$data['sku']})");
+            $this->command?->info("✅ Seeded: {$data['name']} ({$data['sku']})");
         }
 
-        $this->command->newLine();
-        $this->command->info('🎉 ProductSeeder selesai! ' . count($products) . ' produk telah dibuat.');
+        $this->command?->newLine();
+        $this->command?->info('🎉 ProductSeeder selesai! ' . count($products) . ' produk telah dibuat.');
     }
 }

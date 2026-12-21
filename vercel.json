@@ -31,8 +31,6 @@
         "APP_DEBUG": "false",
         "LOG_CHANNEL": "stderr",
         "LOG_LEVEL": "warning",
-        "DB_CONNECTION": "sqlite",
-        "DB_DATABASE": "/tmp/database.sqlite",
         "PUBLIC_DISK_URL": "/demo-media",
         "PUBLIC_DISK_ROOT": "/tmp/storage/app/public",
         "APP_CONFIG_CACHE": "/tmp/config.php",

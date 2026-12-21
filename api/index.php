@@ -17,31 +17,42 @@ foreach ($tmpDirs as $dir) {
     }
 }
 
-// Hydrate pre-seeded SQLite demo database into /tmp on serverless cold start
-$dbPath = getenv('DB_DATABASE') ?: '/tmp/database.sqlite';
-$seedDb = __DIR__.'/../database/demo.sqlite';
-if ((! file_exists($dbPath) || filesize($dbPath) === 0) && file_exists($seedDb)) {
-    @copy($seedDb, $dbPath);
-}
-if (file_exists($dbPath)) {
-    @chmod($dbPath, 0666);
+$setEnv = static function (string $key, string $value): void {
+    putenv($key.'='.$value);
+    $_ENV[$key] = $value;
+    $_SERVER[$key] = $value;
+};
+
+// Automatically use persistent PostgreSQL (Neon / Vercel Postgres) when DATABASE_URL or POSTGRES_URL is configured
+$pgUrl = getenv('DATABASE_URL') ?: getenv('POSTGRES_URL') ?: getenv('DB_URL');
+if ($pgUrl && (str_starts_with($pgUrl, 'postgres://') || str_starts_with($pgUrl, 'postgresql://'))) {
+    $setEnv('DB_CONNECTION', 'pgsql');
+    $setEnv('DB_URL', $pgUrl);
+    $setEnv('PUBLIC_DISK_DRIVER', 'database');
+    $setEnv('LIVEWIRE_TEMP_DISK', 'database');
+} else {
+    // Fallback to pre-seeded SQLite demo database in /tmp when no external Postgres is attached
+    $dbPath = getenv('DB_DATABASE') ?: '/tmp/database.sqlite';
+    $setEnv('DB_CONNECTION', 'sqlite');
+    $setEnv('DB_DATABASE', $dbPath);
+    $seedDb = __DIR__.'/../database/demo.sqlite';
+    if ((! file_exists($dbPath) || filesize($dbPath) === 0) && file_exists($seedDb)) {
+        @copy($seedDb, $dbPath);
+    }
+    if (file_exists($dbPath)) {
+        @chmod($dbPath, 0666);
+    }
 }
 
 // Auto-set APP_URL from current Vercel deployment host if not explicitly configured
 if (! getenv('APP_URL') && ! empty($_SERVER['HTTP_HOST'])) {
-    $appUrl = 'https://'.$_SERVER['HTTP_HOST'];
-    putenv('APP_URL='.$appUrl);
-    $_ENV['APP_URL'] = $appUrl;
-    $_SERVER['APP_URL'] = $appUrl;
+    $setEnv('APP_URL', 'https://'.$_SERVER['HTTP_HOST']);
 }
 
 // Ensure APP_KEY is always present for encrypted cookie sessions & Livewire signatures
 if (! getenv('APP_KEY')) {
     $seed = getenv('VERCEL_PROJECT_ID') ?: ($_SERVER['HTTP_HOST'] ?? 'webstore-laravel-portfolio');
-    $fallbackKey = 'base64:'.base64_encode(hash('sha256', 'webstore-laravel:'.$seed, true));
-    putenv('APP_KEY='.$fallbackKey);
-    $_ENV['APP_KEY'] = $fallbackKey;
-    $_SERVER['APP_KEY'] = $fallbackKey;
+    $setEnv('APP_KEY', 'base64:'.base64_encode(hash('sha256', 'webstore-laravel:'.$seed, true)));
 }
 
 require __DIR__.'/../public/index.php';

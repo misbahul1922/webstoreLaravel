@@ -39,9 +39,17 @@ return [
         ],
 
         'public' => [
-            'driver' => 'local',
+            'driver' => env('PUBLIC_DISK_DRIVER', 'local'),
             'root' => env('PUBLIC_DISK_ROOT') ?: storage_path('app/public'),
             'url' => env('PUBLIC_DISK_URL') ?: rtrim((string) env('APP_URL', ''), '/').'/storage',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
+        'database' => [
+            'driver' => 'database',
+            'url' => env('PUBLIC_DISK_URL') ?: rtrim((string) env('APP_URL', ''), '/').'/demo-media',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,
