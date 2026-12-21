@@ -36,7 +36,7 @@ class AppServiceProvider extends ServiceProvider
         Number::useCurrency('IDR');
 
         Storage::extend('database', function ($app, array $config) {
-            $adapter = new DatabaseFilesystemAdapter();
+            $adapter = new DatabaseFilesystemAdapter($config['url'] ?? '/demo-media');
             $flysystem = new Filesystem($adapter, $config);
 
             return new FilesystemAdapter($flysystem, $adapter, $config);

@@ -84,9 +84,7 @@ class ProductSeeder extends Seeder
                 'weight' => 120,
                 'collection' => 'Wallets',
                 'cover_url' => 'https://images.unsplash.com/photo-1627123424574-724758594e93?w=600&q=80',
-                'gallery' => [
-                    'https://images.unsplash.com/photo-1612810806546-0b18b0d7b0a0?w=600&q=80',
-                ],
+                'gallery' => [],
             ],
             [
                 'name' => 'Long Wallet Women',

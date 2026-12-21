@@ -19,14 +19,24 @@ class DatabaseFilesystemAdapter implements FilesystemAdapter
 {
     protected string $table = 'stored_files';
 
+    protected string $urlPrefix = '/demo-media';
+
     protected FinfoMimeTypeDetector $mimeDetector;
 
-    public function __construct(?string $table = null)
+    public function __construct(?string $urlPrefix = null, ?string $table = null)
     {
+        if ($urlPrefix) {
+            $this->urlPrefix = rtrim($urlPrefix, '/');
+        }
         if ($table) {
             $this->table = $table;
         }
         $this->mimeDetector = new FinfoMimeTypeDetector();
+    }
+
+    public function getUrl(string $path): string
+    {
+        return $this->urlPrefix.'/'.$this->normalize($path);
     }
 
     protected function normalize(string $path): string
