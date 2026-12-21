@@ -74,7 +74,7 @@ class ProductCatalog extends Component
        $query = Product::query()->with(['media', 'tags']);
        
        if($this->search){
-              $query->where('name', 'LIKE', "%{$this->search}%");
+              $query->whereRaw('LOWER(name) LIKE ?', ['%'.mb_strtolower($this->search).'%']);
        }
 
        if(!empty($this->select_collections)){

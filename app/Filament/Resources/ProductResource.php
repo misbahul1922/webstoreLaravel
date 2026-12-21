@@ -209,7 +209,19 @@ class ProductResource extends Resource
             ->filters([
                 SelectFilter::make('collection')
                     ->label('Koleksi')
-                    ->relationship('tags', 'name', fn (Builder $query) => $query->where('type', 'collection')),
+                    ->options(fn () => \Spatie\Tags\Tag::where('type', 'collection')
+                        ->get()
+                        ->mapWithKeys(fn ($tag) => [$tag->id => $tag->name])
+                        ->sort()
+                        ->all()
+                    )
+                    ->query(function (Builder $query, array $data): Builder {
+                        if (blank($data['value'] ?? null)) {
+                            return $query;
+                        }
+
+                        return $query->whereHas('tags', fn (Builder $q) => $q->whereKey($data['value']));
+                    }),
             ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
