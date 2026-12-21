@@ -20,29 +20,6 @@ Route::get('/order-confirmed', OrderConfirmed::class)->name('order-confirmed');
 Route::get('/track-order', OrderTracking::class)->name('order-tracking');
 Route::get('/page', Page::class)->name('page');
 
-Route::get('/up-db', function () {
-    try {
-        return response()->json([
-            'ok' => true,
-            'driver' => config('database.default'),
-            'pdo_pgsql' => extension_loaded('pdo_pgsql'),
-            'products' => \App\Models\Product::count(),
-            'stored_files' => \Illuminate\Support\Facades\Schema::hasTable('stored_files')
-                ? \Illuminate\Support\Facades\DB::table('stored_files')->count()
-                : 0,
-        ]);
-    } catch (\Throwable $e) {
-        return response()->json([
-            'ok' => false,
-            'driver' => config('database.default'),
-            'pdo_pgsql' => extension_loaded('pdo_pgsql'),
-            'error_class' => get_class($e),
-            'error_code' => $e->getCode(),
-            'error_hint' => preg_replace('/(password|pass)=[^\s;&]+/i', '$1=***', $e->getMessage()),
-        ], 500);
-    }
-});
-
 // Serve product media from local static files, ephemeral /tmp, or persistent database storage
 Route::get('/demo-media/{path}', function (string $path) {
     $safePath = ltrim(str_replace('..', '', $path), '/');
