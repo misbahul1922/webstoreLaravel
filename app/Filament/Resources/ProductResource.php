@@ -119,9 +119,13 @@ class ProductResource extends Resource
                                 ->label('')
                                 ->collection('cover')
                                 ->image()
+                                ->imageResizeMode('contain')
+                                ->imageResizeTargetWidth('1200')
+                                ->imageResizeTargetHeight('1200')
+                                ->maxSize(4096)
                                 ->imagePreviewHeight('200')
                                 ->imageEditor()
-                                ->helperText('Disarankan rasio 1:1 (Square)'),
+                                ->helperText('Disarankan rasio 1:1 (Square), maks. 4 MB (otomatis dikompres)'),
                         ]),
 
                     Section::make('Galeri Foto')
@@ -133,9 +137,13 @@ class ProductResource extends Resource
                                 ->collection('gallery')
                                 ->multiple()
                                 ->image()
+                                ->imageResizeMode('contain')
+                                ->imageResizeTargetWidth('1200')
+                                ->imageResizeTargetHeight('1200')
+                                ->maxSize(4096)
                                 ->reorderable()
                                 ->imageEditor()
-                                ->helperText('Upload hingga 8 foto tambahan'),
+                                ->helperText('Upload hingga 8 foto tambahan, maks. 4 MB/foto'),
                         ])
                         ->collapsible(),
                 ])->columnSpan(['lg' => 1]),
@@ -150,7 +158,6 @@ class ProductResource extends Resource
                 Tables\Columns\SpatieMediaLibraryImageColumn::make('cover')
                     ->label('Foto')
                     ->collection('cover')
-                    ->conversion('cover')
                     ->square()
                     ->width(60)
                     ->height(60),

@@ -12,13 +12,13 @@
         if ($item->product instanceof \App\Data\ProductData) {
             $coverUrl = $item->product->cover_url;
         } elseif ($item->product instanceof \App\Models\Product) {
-            $coverUrl = $item->product->getFirstMediaUrl('cover', 'cover');
+            $coverUrl = $item->product->getCoverImageUrl();
         }
     }
 
     if (!$coverUrl) {
         $productModel = \App\Models\Product::with(['media'])->where('sku', $sku)->first();
-        $coverUrl = $productModel?->getFirstMediaUrl('cover', 'cover') ?: 'https://images.unsplash.com/photo-1546087513-2a2bc7fb6fa9?q=80&w=2487&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
+        $coverUrl = $productModel?->getCoverImageUrl() ?: 'https://images.unsplash.com/photo-1546087513-2a2bc7fb6fa9?q=80&w=2487&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
     }
 @endphp
 <div class="flex items-center gap-4 border-b border-gray-100 dark:border-neutral-800 pb-3 mb-3 last:border-b-0 last:pb-0 last:mb-0">

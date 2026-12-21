@@ -3,6 +3,8 @@
 // Prepare writable /tmp directories for Laravel on Vercel's read-only filesystem
 $tmpDirs = [
     '/tmp/storage/app/public',
+    '/tmp/storage/app/private/livewire-tmp',
+    '/tmp/storage/media-library/temp',
     '/tmp/storage/framework/cache/data',
     '/tmp/storage/framework/sessions',
     '/tmp/storage/framework/views',

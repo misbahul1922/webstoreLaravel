@@ -39,7 +39,7 @@ class ProductData extends Data
             $product->stock,
             floatval($product->price),
             $product->weight,
-            $product->getFirstMediaUrl('cover', 'cover'),
+            $product->getCoverImageUrl(),
             gallery: $with_gallery ? $product->getMedia('gallery')->map(fn ($record) => $record->getUrl())->toArray() : new Optional()
         );
     }
